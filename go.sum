@@ -37,10 +37,10 @@ go.opentelemetry.io/otel/sdk/metric v1.44.0 h1:3LlKgI+VjbVsjNRFZJZAJ30WjXC5VkNRk
 go.opentelemetry.io/otel/sdk/metric v1.44.0/go.mod h1:5B5pMARnXxKhltooO4xUuCBorl65a4EpnTalObqOigA=
 go.opentelemetry.io/otel/trace v1.44.0 h1:jxF5CsGYCe74MCRx2X4g7WsY/VBKRqqpNvXlX/6gtIk=
 go.opentelemetry.io/otel/trace v1.44.0/go.mod h1:oLl1jrMQAVo6v3GAggN+1VH9VIz9iUSvW53sW1Q8PIE=
-go.proteos.ai/model v0.97.1 h1:o/wNiEXuZ6bw+CNPrPE9JQIDEnU7Gu/hQIfi0Dp33Io=
-go.proteos.ai/model v0.97.1/go.mod h1:XmAVVwd/OdiO6CEWDjvUZDX0Xt2AffeqgGVRP0VJCUY=
-go.proteos.ai/sdk v0.97.1 h1:TaUlHmbU53KyNVKBGm6+BIB9FVYGfPli+LmDpB2AelI=
-go.proteos.ai/sdk v0.97.1/go.mod h1:E3kCfoNizei7J8gMDk/ONtg5XgCntdfN70VZ2G6qHkU=
+go.proteos.ai/model v0.98.0 h1:N++t/kx8zpXj3Vv1SW1e1+myByKC6YHlJrhVHCC9VVA=
+go.proteos.ai/model v0.98.0/go.mod h1:XmAVVwd/OdiO6CEWDjvUZDX0Xt2AffeqgGVRP0VJCUY=
+go.proteos.ai/sdk v0.98.0 h1:m0UkOZz6eWgYJInZzNMWTMPqO+D3eB46HZ4JEaDdBQo=
+go.proteos.ai/sdk v0.98.0/go.mod h1:owcIUJTPReHnL/fZh/ZRJjm3iRDbousNNNkvLbUVl+A=
 go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=
 go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
 golang.org/x/exp v0.0.0-20260218203240-3dfff04db8fa h1:Zt3DZoOFFYkKhDT3v7Lm9FDMEV06GpzjG2jrqW+QTE0=
