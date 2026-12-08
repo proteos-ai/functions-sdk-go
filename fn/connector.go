@@ -71,6 +71,13 @@ func RegisterConnectorMethod[P any, R any](name string, h func(ctx ConnectorCont
 }
 
 func toConnectorCtx(c dispatch.Context, info dispatch.ConnectionInfo) ConnectorContext {
+	return ConnectorContext{
+		Context:    toPhotonCtx(c),
+		Connection: toConnection(info),
+	}
+}
+
+func toConnection(info dispatch.ConnectionInfo) Connection {
 	connection := Connection{
 		Id:                info.Id,
 		ConnectorKey:      info.ConnectorKey,
@@ -84,8 +91,5 @@ func toConnectorCtx(c dispatch.Context, info dispatch.ConnectionInfo) ConnectorC
 			connection.TokenExpiresAt = expiresAt
 		}
 	}
-	return ConnectorContext{
-		Context:    toPhotonCtx(c),
-		Connection: connection,
-	}
+	return connection
 }
