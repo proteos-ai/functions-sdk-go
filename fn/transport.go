@@ -26,6 +26,11 @@ type transportFns struct {
 	httpRequest                func([]byte) ([]byte, error)
 	connectionsGetToken        func([]byte) ([]byte, error)
 	connectionsInvokeMethod    func([]byte) ([]byte, error)
+	dialerQueuesList           func([]byte) ([]byte, error)
+	dialerQueueItemsCreate     func([]byte) ([]byte, error)
+	dialerQueueItemsGet        func([]byte) ([]byte, error)
+	dialerQueueItemsCancel     func([]byte) ([]byte, error)
+	platformRequest            func([]byte) ([]byte, error)
 }
 
 var transport transportFns

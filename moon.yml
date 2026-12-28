@@ -10,3 +10,15 @@ tasks:
     command: 'go test ./...'
   lint:
     command: 'go vet ./...'
+  # Every deployed function bundle carries this SDK and packages/go/sdk, so
+  # the check also runs when those change.
+  bundle-size:
+    command: 'bash $workspaceRoot/scripts/ci/function-bundle-size.sh'
+    inputs:
+      - '**/*.go'
+      - 'go.mod'
+      - '/packages/go/sdk/**/*.go'
+      - '/packages/go/model/**/*.go'
+      - '/scripts/ci/function-bundle-size.sh'
+    options:
+      runInCI: true

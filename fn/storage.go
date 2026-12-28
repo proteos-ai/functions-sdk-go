@@ -2,6 +2,8 @@ package fn
 
 import (
 	"encoding/json"
+
+	"go.proteos.ai/sdk/storage"
 )
 
 // Storage is the storage-service surface available to a hook/action. Today
@@ -9,9 +11,15 @@ import (
 // a function hands to an external service (e.g. a transcription API) so it
 // can fetch the bytes. Uploads still go through the platform's upload path,
 // not from inside a hook/action.
-var Storage = storageAPI{}
+//
+// Files is the Go SDK's file service (see platform.go): metadata reads and
+// writes work, while Upload and Download fail with ErrBadInput because their
+// bytes do not travel as JSON.
+var Storage = storageAPI{Files: platformStorage.Files}
 
-type storageAPI struct{}
+type storageAPI struct {
+	Files *storage.FileService
+}
 
 // GenerateDownloadUrlOptions tunes a minted download URL.
 type GenerateDownloadUrlOptions struct {

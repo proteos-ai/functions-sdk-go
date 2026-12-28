@@ -63,6 +63,21 @@ func extismConnectionsGetToken(uint64) uint64
 //go:wasmimport fn connections_invoke_method
 func extismConnectionsInvokeMethod(uint64) uint64
 
+//go:wasmimport fn dialer_queues_list
+func extismDialerQueuesList(uint64) uint64
+
+//go:wasmimport fn dialer_queue_items_create
+func extismDialerQueueItemsCreate(uint64) uint64
+
+//go:wasmimport fn dialer_queue_items_get
+func extismDialerQueueItemsGet(uint64) uint64
+
+//go:wasmimport fn dialer_queue_items_cancel
+func extismDialerQueueItemsCancel(uint64) uint64
+
+//go:wasmimport fn platform_request
+func extismPlatformRequest(uint64) uint64
+
 // wasipCall allocates `in` into wasm memory, invokes the host fn with
 // the input offset, and reads the response bytes from the offset the
 // host returns. Both the input and output memory blocks are freed via
@@ -98,5 +113,10 @@ func init() {
 		httpRequest:                func(in []byte) ([]byte, error) { return wasipCall(extismHTTPRequest, in) },
 		connectionsGetToken:        func(in []byte) ([]byte, error) { return wasipCall(extismConnectionsGetToken, in) },
 		connectionsInvokeMethod:    func(in []byte) ([]byte, error) { return wasipCall(extismConnectionsInvokeMethod, in) },
+		dialerQueuesList:           func(in []byte) ([]byte, error) { return wasipCall(extismDialerQueuesList, in) },
+		dialerQueueItemsCreate:     func(in []byte) ([]byte, error) { return wasipCall(extismDialerQueueItemsCreate, in) },
+		dialerQueueItemsGet:        func(in []byte) ([]byte, error) { return wasipCall(extismDialerQueueItemsGet, in) },
+		dialerQueueItemsCancel:     func(in []byte) ([]byte, error) { return wasipCall(extismDialerQueueItemsCancel, in) },
+		platformRequest:            func(in []byte) ([]byte, error) { return wasipCall(extismPlatformRequest, in) },
 	}
 }

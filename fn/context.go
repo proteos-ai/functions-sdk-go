@@ -3,6 +3,7 @@ package fn
 import (
 	"context"
 	"strings"
+	"time"
 )
 
 // Source identifies the invocation origin. Type ∈ {"person", "agent", "api",
@@ -28,6 +29,38 @@ type Context struct {
 	OrgId   string
 	Source  Source
 	Headers map[string]string
+}
+
+// Deadline, Done, Err and Value make Context a context.Context, so a handler
+// passes it straight to the platform clients (fn.Conversation, fn.Data, ...)
+// and to any other code that takes one. They delegate to Ctx; a Context
+// without one behaves like context.Background().
+func (c Context) Deadline() (time.Time, bool) {
+	if c.Ctx == nil {
+		return time.Time{}, false
+	}
+	return c.Ctx.Deadline()
+}
+
+func (c Context) Done() <-chan struct{} {
+	if c.Ctx == nil {
+		return nil
+	}
+	return c.Ctx.Done()
+}
+
+func (c Context) Err() error {
+	if c.Ctx == nil {
+		return nil
+	}
+	return c.Ctx.Err()
+}
+
+func (c Context) Value(key any) any {
+	if c.Ctx == nil {
+		return nil
+	}
+	return c.Ctx.Value(key)
 }
 
 // Header returns the inbound request header named `name`, matched
