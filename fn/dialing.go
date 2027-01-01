@@ -2,18 +2,26 @@ package fn
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+
+	conversationmodel "go.proteos.ai/model/conversation"
+	conversationapi "go.proteos.ai/model/conversation/api"
+	sdk "go.proteos.ai/sdk"
 
 	dialingmodel "go.proteos.ai/model/dialing"
 	dialingapi "go.proteos.ai/model/dialing/api"
 )
 
 // Dialing is the dialer surface for hooks and actions: put a planned call on
-// a dialer queue, look one up, or withdraw it. Nothing here dials. A person
-// works the queue in a dialer session, and their softphone places the call.
+// a dialer queue, look one up, or withdraw it, or have a voice agent call a
+// number right now with PlaceCall. A queue's calls are placed by whoever
+// works it: the agent the queue assigns, or a person in a dialer session.
 // The platform authorizes every call as the invoking user, with the same
-// dialer-queues permission the web app checks, so there is no ambient
-// bypass. Sessions are not offered: a session is a person's live sitting,
-// not something an action starts.
+// permissions the web app checks, so there is no ambient bypass. Sessions
+// are not offered: a session is a person's live sitting, not something an
+// action starts.
 var Dialing = dialingAPI{}
 
 type dialingAPI struct{}
@@ -47,8 +55,10 @@ func (dialingAPI) AddQueueItem(_ Context, dialerQueueId string, item dialingapi.
 }
 
 // GetQueueItem returns one queue item. Its status says where it stands
-// (pending, claimed, completed, canceled); how a connected call ended is on
-// the conversation, not on the item.
+// (pending, claimed, completed, canceled) and Result how it ended (reached,
+// attempts_used_up, canceled). AttemptCount and the Last* fields sum up its
+// calls; LastOutcomeKey is the outcome its last conversation had when the
+// item was settled, and the conversation holds any later one.
 func (dialingAPI) GetQueueItem(_ Context, dialerQueueItemId string) (dialingmodel.DialerQueueItem, error) {
 	req, err := json.Marshal(dialerQueueItemRef{dialerQueueItemId})
 	if err != nil {
@@ -68,6 +78,43 @@ func (dialingAPI) CancelQueueItem(_ Context, dialerQueueItemId string) (dialingm
 		return dialingmodel.DialerQueueItem{}, err
 	}
 	return dialerQueueItemCall(transport.dialerQueueItemsCancel, req)
+}
+
+// PlaceCall has a voice agent call one number now, outside any queue, and
+// returns the call's conversation while it rings. The agent must take phone
+// calls; Goal says why it calls and Context what it should know. Nothing
+// retries the call: put an item on a queue with an assigned agent for that.
+// request.DialerQueueItem is ignored, since only a queue names its own item.
+// A refusal comes back as ErrBadInput (a missing field, a number the
+// contact opted out of), ErrPermissionDenied, ErrNotFound (an unknown agent
+// or connection) or ErrConflict.
+func (dialingAPI) PlaceCall(ctx Context, request conversationapi.PlaceCallRequest) (conversationmodel.Conversation, error) {
+	request.DialerQueueItem = nil
+	conversation, err := Conversation.Calls.Place(ctx, request)
+	return conversation, sentinelOf(err)
+}
+
+// sentinelOf turns a platform client's HTTP refusal into the fn error the
+// typed calls return, keeping the service's message.
+func sentinelOf(err error) error {
+	var refusal *sdk.Error
+	if !errors.As(err, &refusal) {
+		return err
+	}
+	var sentinel error
+	switch refusal.HTTPStatus {
+	case http.StatusBadRequest, http.StatusUnprocessableEntity:
+		sentinel = ErrBadInput
+	case http.StatusUnauthorized, http.StatusForbidden:
+		sentinel = ErrPermissionDenied
+	case http.StatusNotFound:
+		sentinel = ErrNotFound
+	case http.StatusConflict:
+		sentinel = ErrConflict
+	default:
+		return err
+	}
+	return fmt.Errorf("%w: %s", sentinel, refusal.Message)
 }
 
 type dialerQueueItemRef struct {

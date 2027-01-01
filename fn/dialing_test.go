@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	conversationapi "go.proteos.ai/model/conversation/api"
 	dialingmodel "go.proteos.ai/model/dialing"
 	dialingapi "go.proteos.ai/model/dialing/api"
 )
@@ -95,5 +96,43 @@ func TestDialing_RefusalsMapToSentinels(t *testing.T) {
 	}
 	if _, err := Dialing.GetQueueItem(Context{}, "nope"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("errors.Is(err, ErrNotFound) = false; err = %v", err)
+	}
+}
+
+func TestDialing_PlaceCall_PostsTheCallWithoutAQueueItem(t *testing.T) {
+	sent := capturePlatform(t, 201, `{"id":"conv-1","channel":"phone"}`)
+	conversation, err := Dialing.PlaceCall(Context{OrgId: "org-1"}, conversationapi.PlaceCallRequest{
+		ConnectionId: "conn-1", AgentKey: "renewals", ToNumber: "+4930111", Goal: "Ask whether Anna renews.",
+		VoicemailAction: "hang_up",
+		DialerQueueItem: &conversationapi.PlacedCallItem{Id: "someone-elses-item"},
+	})
+	if err != nil {
+		t.Fatalf("PlaceCall: %v", err)
+	}
+	if conversation.Id != "conv-1" {
+		t.Fatalf("conversation = %+v", conversation)
+	}
+	envelope := (*sent)[0]
+	if envelope.Method != "POST" || envelope.Path != "/conversations/v1/calls" {
+		t.Fatalf("request = %s %s", envelope.Method, envelope.Path)
+	}
+	var body map[string]any
+	_ = json.Unmarshal(envelope.Body, &body)
+	if body["agent_key"] != "renewals" || body["voicemail_action"] != "hang_up" || body["to_number"] != "+4930111" {
+		t.Fatalf("body = %v", body)
+	}
+	if _, named := body["dialer_queue_item"]; named {
+		t.Fatalf("a function cannot name a queue's item: %v", body)
+	}
+}
+
+func TestDialing_PlaceCall_TurnsRefusalsIntoSentinels(t *testing.T) {
+	cases := map[int]error{400: ErrBadInput, 403: ErrPermissionDenied, 404: ErrNotFound, 409: ErrConflict}
+	for status, want := range cases {
+		capturePlatform(t, status, `{"code":"refused","message":"the contact opted out"}`)
+		_, err := Dialing.PlaceCall(Context{}, conversationapi.PlaceCallRequest{})
+		if !errors.Is(err, want) {
+			t.Fatalf("HTTP %d: got %v, want %v", status, err, want)
+		}
 	}
 }

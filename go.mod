@@ -4,8 +4,8 @@ go 1.25.0
 
 require (
 	github.com/extism/go-pdk v1.1.3
-	go.proteos.ai/model v0.110.0
-	go.proteos.ai/sdk v0.110.0
+	go.proteos.ai/model v0.111.0
+	go.proteos.ai/sdk v0.111.0
 )
 
 require (
